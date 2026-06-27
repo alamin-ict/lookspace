@@ -24,7 +24,7 @@ namespace LookspaceMicroservice.ViewModel
         public string? LinkedInProfileUrl { get; set; }
         public string? PortfolioUrl { get; set; }
         public string? GithubProfileUrl { get; set; }
-
+        public ApplicationStatus Status { get; set; }
         // Application Details
         public string? RecruiterNotes { get; set; }
     }
@@ -51,6 +51,7 @@ namespace LookspaceMicroservice.ViewModel
         public string? LinkedInProfileUrl { get; set; }
         public string? PortfolioUrl { get; set; }
         public string? GithubProfileUrl { get; set; }
+        public ApplicationStatus Status { get; set; }
 
         // Application Details
         public string? RecruiterNotes { get; set; }

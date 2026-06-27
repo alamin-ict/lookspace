@@ -77,7 +77,7 @@ namespace LookspaceMicroservice.Service
             applicant.GithubProfileUrl = request.GithubProfileUrl;
             applicant.RecruiterNotes= request.RecruiterNotes;
             applicant.UpdatedDate = DateTime.UtcNow;
-
+            applicant.Status = request.Status;
            await _applicantRepo.UpdateAsync(applicant);
 
             return applicant;

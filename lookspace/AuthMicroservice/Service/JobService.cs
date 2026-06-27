@@ -164,7 +164,7 @@ namespace LookspaceMicroservice.Service
 
                     ResumeUrl = a.ResumeUrl,
                     CoverLetter = a.CoverLetter,
-
+                    Status = a.Status,
                     LinkedInProfileUrl = a.LinkedInProfileUrl,
                     PortfolioUrl = a.PortfolioUrl,
                     GithubProfileUrl = a.GithubProfileUrl,
