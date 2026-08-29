@@ -8,7 +8,7 @@ namespace LookspaceMicroservice.Service
 {
     public interface IApplicantService
     {
-        Task<Applicant> CreateAsync(ApplicantRequest request);
+        Task<Applicant> CreateAsync(ApplicantRequest request, JobPost job);
         Task<Applicant?> UpdateAsync(Applicant applicantion, ApplicantRequest request);
         Task<bool> DeleteAsync(Applicant job);
         Task<Applicant?> GetByIdAsync(string id);
@@ -19,13 +19,19 @@ namespace LookspaceMicroservice.Service
     public class ApplicantService : IApplicantService
     {
         private readonly IApplicantRepository _applicantRepo;
-
-        public ApplicantService(IApplicantRepository applicantRepo)
+        private readonly IEmailService _emailService;
+        private readonly IJobRepository _jobRepository;
+        public ApplicantService(IApplicantRepository applicantRepo, IJobRepository jobRepository,
+            IEmailService emailService)
         {
             _applicantRepo = applicantRepo;
+            _emailService = emailService;
+            _jobRepository = jobRepository;
+
+
         }
-        
-        public async Task<Applicant> CreateAsync(ApplicantRequest request)
+
+        public async Task<Applicant> CreateAsync(ApplicantRequest request, JobPost job)
         {
             var applicant = new Applicant
             {
@@ -52,8 +58,14 @@ namespace LookspaceMicroservice.Service
                 IsDeleted = false
             };
 
-            await _applicantRepo.AddAsync(applicant);
-            return applicant;
+            var data = await _applicantRepo.AddAsync(applicant);
+            if (data == 1)
+            {
+
+                var isSend = await _emailService.SendApplicantApplicationEmailAsync(applicant, job);
+                return applicant;
+            }
+            return null;
         }
 
         public async Task<Applicant?> UpdateAsync(Applicant applicant, ApplicantRequest request)
@@ -75,10 +87,10 @@ namespace LookspaceMicroservice.Service
             applicant.LinkedInProfileUrl = request.LinkedInProfileUrl;
             applicant.PortfolioUrl = request.PortfolioUrl;
             applicant.GithubProfileUrl = request.GithubProfileUrl;
-            applicant.RecruiterNotes= request.RecruiterNotes;
+            applicant.RecruiterNotes = request.RecruiterNotes;
             applicant.UpdatedDate = DateTime.UtcNow;
             applicant.Status = request.Status;
-           await _applicantRepo.UpdateAsync(applicant);
+            await _applicantRepo.UpdateAsync(applicant);
 
             return applicant;
         }
@@ -100,9 +112,9 @@ namespace LookspaceMicroservice.Service
 
         public async Task<Applicant?> GetByIdAsync(string id)
         {
-      
 
-            var applicants=  await _applicantRepo
+
+            var applicants = await _applicantRepo
                 .FindAsync(x => x.Id.ToString() == id && !x.IsDeleted);
             if (applicants == null)
             {
@@ -113,8 +125,8 @@ namespace LookspaceMicroservice.Service
 
         public async Task<List<Applicant>> GetAllAsync(string userId)
         {
-            var applicants= await _applicantRepo.GetAllAsync();
-            if(applicants == null)
+            var applicants = await _applicantRepo.GetAllAsync();
+            if (applicants == null)
             {
                 return null;
             }
@@ -145,7 +157,7 @@ namespace LookspaceMicroservice.Service
                 }
                 return data.ToList();
             }
-            catch(Exception e)
+            catch (Exception e)
             {
 
             }

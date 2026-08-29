@@ -36,6 +36,7 @@
 
         // Application
         public DateTime? ApplicationDeadline { get; set; }
+        public DateTime? JobPostCreationDate { get; set; }
         public string? ApplicationUrl { get; set; }
 
         // Media

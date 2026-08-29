@@ -12,7 +12,7 @@ namespace LookspaceMicroservice.Service
         Task<JobPost?> UpdateAsync(JobPost job, JobPostRequest request);
         Task<bool> DeleteAsync(JobPost job);
         Task<JobPost?> GetByIdAsync(string id);
-        Task<List<JobPost>> GetAllAsync();
+        Task<List<JobPostDto>> GetAllAsync();
         Task<List<JobPostDto>> GetAllByUserAsync(string userId);
         Task<JobPostViewModel?> GetByIdIncludingApplicantsAsync(string id);
 
@@ -40,6 +40,7 @@ namespace LookspaceMicroservice.Service
                 WorkingHours = request.WorkingHours,
                 JobSummary = request.JobSummary,
                 Responsibilities = request.Responsibilities,
+                JobPostCreationDate = request.JobPostCreationDate ?? DateTime.UtcNow,
                 Requirements = request.Requirements,
                 PreferredQualifications = request.PreferredQualifications,
                 MinimumExperienceYears = request.MinimumExperienceYears,
@@ -80,6 +81,7 @@ namespace LookspaceMicroservice.Service
             job.MaximumExperienceYears = request.MaximumExperienceYears;
             job.MinimumSalary = request.MinimumSalary;
             job.MaximumSalary = request.MaximumSalary;
+            job.JobPostCreationDate = request.JobPostCreationDate ?? job.JobPostCreationDate;
             job.Currency = request.Currency;
             job.ContactEmail = request.ContactEmail;
             job.ContactPhone = request.ContactPhone;
@@ -135,7 +137,7 @@ namespace LookspaceMicroservice.Service
 
                 MinimumExperienceYears = job.MinimumExperienceYears,
                 MaximumExperienceYears = job.MaximumExperienceYears,
-
+                JobPostCreationDate= job.JobPostCreationDate,
                 MinimumSalary = job.MinimumSalary,
                 MaximumSalary = job.MaximumSalary,
                 Currency = job.Currency,
@@ -182,14 +184,58 @@ namespace LookspaceMicroservice.Service
             }
             return jobs.FirstOrDefault();
         }
-        public async Task<List<JobPost>> GetAllAsync()
+        public async Task<List<JobPostDto>> GetAllAsync()
         {
             var jobs = await _repository.GetAllAsync();
+
             if (jobs == null || !jobs.Any())
+                return new List<JobPostDto>();
+
+            var jobIds = jobs.Select(x => x.Id.ToString()).ToList();
+
+            var applicants = await _appService.GetByJobPostIdsAsync(jobIds);
+
+            var applicantCounts = (applicants ?? new List<Applicant>())
+                .GroupBy(a => a.JobPostId)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            return jobs.Select(job => new JobPostDto
             {
-                return null;
-            }
-            return jobs.ToList();
+                Id = job.Id.ToString(),
+                UserId = job.UserId,
+                Title = job.Title,
+                Department = job.Department,
+                EmployeeType = job.EmployeeType,
+                Location = job.Location,
+                WorkingHours = job.WorkingHours,
+                EmploymentType = job.EmploymentType,
+                JobSummary = job.JobSummary,
+                Responsibilities = job.Responsibilities,
+                Requirements = job.Requirements,
+                PreferredQualifications = job.PreferredQualifications,
+                Benefits = job.Benefits,
+
+                JobPostCreationDate = job.JobPostCreationDate,
+
+                MinimumExperienceYears = job.MinimumExperienceYears,
+                MaximumExperienceYears = job.MaximumExperienceYears,
+                MinimumSalary = job.MinimumSalary,
+                MaximumSalary = job.MaximumSalary,
+                Currency = job.Currency,
+                ContactEmail = job.ContactEmail,
+                ContactPhone = job.ContactPhone,
+                ApplicationDeadline = job.ApplicationDeadline,
+                ApplicationUrl = job.ApplicationUrl,
+                BannerImageUrl = job.BannerImageUrl,
+                IsPublished = job.IsPublished,
+
+                TotalApplicant = applicantCounts.TryGetValue(
+                    job.Id.ToString(),
+                    out var count)
+                        ? count
+                        : 0
+
+            }).ToList();
         }
 
 
@@ -223,6 +269,7 @@ namespace LookspaceMicroservice.Service
                 Requirements = job.Requirements,
                 PreferredQualifications = job.PreferredQualifications,
                 Benefits = job.Benefits,
+                JobPostCreationDate= job.JobPostCreationDate,
                 MinimumExperienceYears = job.MinimumExperienceYears,
                 MaximumExperienceYears = job.MaximumExperienceYears,
                 MinimumSalary = job.MinimumSalary,

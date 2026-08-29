@@ -39,6 +39,7 @@ namespace LookspaceMicroservice.ViewModel
 
         // Application
         public DateTime? ApplicationDeadline { get; set; }
+        public DateTime? JobPostCreationDate { get; set; }
         public string? ApplicationUrl { get; set; }
 
         // Media
@@ -47,5 +48,14 @@ namespace LookspaceMicroservice.ViewModel
         // Status
         public bool IsPublished { get; set; }
         public int TotalApplicant { get; set; }
+    }
+    public class SmtpSettings
+    {
+        public string Server { get; set; }
+        public int Port { get; set; }
+        public string User { get; set; }
+        public string Password { get; set; }
+        public string FromEmail { get; set; }
+        public bool EnableSsl { get; set; }
     }
 }

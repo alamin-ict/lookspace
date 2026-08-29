@@ -2,6 +2,7 @@ using LookspaceMicroservice.Model;
 using LookspaceMicroservice.Repository;
 using LookspaceMicroservice.Service;
 using Microsoft.AspNetCore.Identity;
+using static LookspaceMicroservice.Service.IEmailService;
 
 namespace LookspaceMicroservice
 {
@@ -24,7 +25,7 @@ namespace LookspaceMicroservice
             services.AddScoped<IApplicantService, ApplicantService>();
             services.AddScoped<IJobService, JobService>();
             services.AddHttpClient();
-
+            services.AddScoped<IEmailService, EmailService>();
             services.AddMemoryCache();
 
             return services;

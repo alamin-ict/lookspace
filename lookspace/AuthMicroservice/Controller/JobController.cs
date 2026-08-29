@@ -36,23 +36,32 @@ namespace LookspaceMicroservice.Controller
             return Ok(result);
         }
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAll()
         {
-            // Retrieve user from context
-            var user = HttpContext.User;
-            var userId = user.FindFirst("Id")?.Value; // Ensure this returns a valid ID
-            var email = user.FindFirst("Email")?.Value;
-            var result = await _service.GetAllAsync();
-            return Ok(result);
+            try
+            {
+                // Retrieve user from context
+                //var user = HttpContext.User;
+                //var userId = user.FindFirst("Id")?.Value; // Ensure this returns a valid ID
+                //var email = user.FindFirst("Email")?.Value;
+                var result = await _service.GetAllAsync();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
         }
 
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetById(string id)
         {
-            // Retrieve user from context
-            var user = HttpContext.User;
-            var userId = user.FindFirst("Id")?.Value; // Ensure this returns a valid ID
-            var email = user.FindFirst("Email")?.Value;
+            //// Retrieve user from context
+            //var user = HttpContext.User;
+            //var userId = user.FindFirst("Id")?.Value; // Ensure this returns a valid ID
+            //var email = user.FindFirst("Email")?.Value;
             var result = await _service.GetByIdIncludingApplicantsAsync(id);
 
             return Ok(result);
@@ -77,10 +86,10 @@ namespace LookspaceMicroservice.Controller
             var user = HttpContext.User;
             var userId = user.FindFirst("Id")?.Value; // Ensure this returns a valid ID
             var email = user.FindFirst("Email")?.Value;
-            var job=await _service.GetByIdAsync(id);
-            if (job==null)
+            var job = await _service.GetByIdAsync(id);
+            if (job == null)
             {
-                return NotFound("No job post found with this id");   
+                return NotFound("No job post found with this id");
             }
             var result = await _service.UpdateAsync(job, request);
 
@@ -116,18 +125,18 @@ namespace LookspaceMicroservice.Controller
         {
 
             string PhotoUrl = null;
-            if (file == null || file.Length == 0 )
+            if (file == null || file.Length == 0)
             {
                 return BadRequest(new
                 {
                     message = "No file uploaded or file is empty.",
                     PhotoUrl,
-                  
+
                 });
             }
 
             // Validate file extension
-            var allowedExtensions = new[] { ".png", ".jpg", ".jpeg", ".ico", ".gif",".pdf",".docx" };
+            var allowedExtensions = new[] { ".png", ".jpg", ".jpeg", ".ico", ".gif", ".pdf", ".docx" };
             var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (!allowedExtensions.Contains(fileExtension))
             {
@@ -135,7 +144,7 @@ namespace LookspaceMicroservice.Controller
                 {
                     message = "Invalid file type. Only .png, .jpg, .jpeg, .ico,.pdf,.docx files are allowed.",
                     PhotoUrl,
-                    
+
                 });
             }
 
@@ -151,22 +160,22 @@ namespace LookspaceMicroservice.Controller
             // Save the photo to the file system
             string fileName = Guid.NewGuid() + fileExtension; // Generate unique file name
             string filePath = Path.Combine(uploadPath, fileName);
-    
+
 
 
             using (var stream = new FileStream(filePath, FileMode.Create))
             {
                 await file.CopyToAsync(stream);
             }
-       
+
             // Generate the public URL for the uploaded file
-           PhotoUrl = $"{Request.Scheme}://{Request.Host}/uploads/{fileName}";
+            PhotoUrl = $"{Request.Scheme}://{Request.Host}/uploads/{fileName}";
             // Return success response with the photo details
             return Ok(new
             {
                 message = "File uploaded successfully.",
                 PhotoUrl
-                
+
 
             });
 
@@ -175,5 +184,5 @@ namespace LookspaceMicroservice.Controller
 
 
     }
-  
+
 }

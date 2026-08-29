@@ -36,6 +36,8 @@ namespace LookspaceMicroservice.ViewModel
 
         // Application
         public DateTime? ApplicationDeadline { get; set; }
+        public DateTime? JobPostCreationDate { get; set; }
+
         public string? ApplicationUrl { get; set; }
 
         // Media
@@ -79,6 +81,7 @@ namespace LookspaceMicroservice.ViewModel
 
         // Application
         public DateTime? ApplicationDeadline { get; set; }
+        public DateTime? JobPostCreationDate { get; set; }
         public string? ApplicationUrl { get; set; }
 
         // Media

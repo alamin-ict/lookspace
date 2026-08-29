@@ -12,10 +12,11 @@ namespace LookspaceMicroservice.Controller
     public class ApplicantController : ControllerBase
     {
         private readonly IApplicantService _service;
-
-        public ApplicantController(IApplicantService service)
+        private readonly IJobService _jobService;
+        public ApplicantController(IApplicantService service,IJobService jobService)
         {
             _service = service;
+            _jobService = jobService;
         }
 
     
@@ -55,8 +56,13 @@ namespace LookspaceMicroservice.Controller
             //var user = HttpContext.User;
             //var userId = user.FindFirst("Id")?.Value; // Ensure this returns a valid ID
             //var email = user.FindFirst("Email")?.Value;
-            var result = await _service.CreateAsync(request);
-
+            var job = await _jobService.GetByIdAsync(request.JobPostId);
+            if(job == null)
+            {
+                return BadRequest("No such job post existed");
+            }
+            var result = await _service.CreateAsync(request,job);
+            
             return Ok(result);
         }
 

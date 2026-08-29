@@ -1,12 +1,13 @@
+using System.Text;
 using LookspaceMicroservice;
 using LookspaceMicroservice.Repository;
 using LookspaceMicroservice.Repository;
 using LookspaceMicroservice.Service;
+using LookspaceMicroservice.ViewModel;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +39,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
         };
     });
+builder.Services.Configure<SmtpSettings>(
+      builder.Configuration.GetSection("SmtpSettings"));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<UserDbContext>();
