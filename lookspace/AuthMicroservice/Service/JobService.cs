@@ -13,7 +13,7 @@ namespace LookspaceMicroservice.Service
         Task<bool> DeleteAsync(JobPost job);
         Task<JobPost?> GetByIdAsync(string id);
         Task<List<JobPostDto>> GetAllAsync();
-        Task<List<JobPostDto>> GetAllByUserAsync(string userId);
+        Task<List<JobPostDto>> GetAllByUserAsync();
         Task<JobPostViewModel?> GetByIdIncludingApplicantsAsync(string id);
 
     }
@@ -137,7 +137,7 @@ namespace LookspaceMicroservice.Service
 
                 MinimumExperienceYears = job.MinimumExperienceYears,
                 MaximumExperienceYears = job.MaximumExperienceYears,
-                JobPostCreationDate= job.JobPostCreationDate,
+                JobPostCreationDate = job.JobPostCreationDate,
                 MinimumSalary = job.MinimumSalary,
                 MaximumSalary = job.MaximumSalary,
                 Currency = job.Currency,
@@ -186,7 +186,9 @@ namespace LookspaceMicroservice.Service
         }
         public async Task<List<JobPostDto>> GetAllAsync()
         {
-            var jobs = await _repository.GetAllAsync();
+            var todayDate = (DateTime.Now).Date;
+            var jobs = await _repository.FindAsync(a => a.ApplicationDeadline.HasValue && a.ApplicationDeadline.Value.Date >= todayDate
+            && a.IsActive && a.IsPublished && !a.IsDeleted);
 
             if (jobs == null || !jobs.Any())
                 return new List<JobPostDto>();
@@ -237,11 +239,9 @@ namespace LookspaceMicroservice.Service
 
             }).ToList();
         }
-
-
-        public async Task<List<JobPostDto>> GetAllByUserAsync(string userId)
+        public async Task<List<JobPostDto>> GetAllByUserAsync()
         {
-            var jobs = await _repository.FindAsync(x => x.UserId == userId);
+            var jobs = await _repository.GetAllAsync();
 
             if (jobs == null || !jobs.Any())
                 return new List<JobPostDto>();
@@ -269,7 +269,7 @@ namespace LookspaceMicroservice.Service
                 Requirements = job.Requirements,
                 PreferredQualifications = job.PreferredQualifications,
                 Benefits = job.Benefits,
-                JobPostCreationDate= job.JobPostCreationDate,
+                JobPostCreationDate = job.JobPostCreationDate,
                 MinimumExperienceYears = job.MinimumExperienceYears,
                 MaximumExperienceYears = job.MaximumExperienceYears,
                 MinimumSalary = job.MinimumSalary,

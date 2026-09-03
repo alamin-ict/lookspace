@@ -28,13 +28,15 @@ namespace LookspaceMicroservice.Controller
             var user = HttpContext.User;
             var userId = user.FindFirst("Id")?.Value; // Ensure this returns a valid ID
             var email = user.FindFirst("Email")?.Value;
-            var result = await _service.GetAllByUserAsync(userId);
+            var result = await _service.GetAllByUserAsync();
             if (result == null)
             {
                 return Ok(null);
             }
             return Ok(result);
         }
+        
+        
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> GetAll()
@@ -56,12 +58,21 @@ namespace LookspaceMicroservice.Controller
 
         [HttpGet("{id}")]
         [AllowAnonymous]
+        public async Task<IActionResult> GetPublicById(string id)
+        {
+            var result = await _service.GetByIdAsync(id);
+
+            return Ok(result);
+        }
+
+
+        [HttpGet("includingApplicant/{id}")]
         public async Task<IActionResult> GetById(string id)
         {
             //// Retrieve user from context
-            //var user = HttpContext.User;
-            //var userId = user.FindFirst("Id")?.Value; // Ensure this returns a valid ID
-            //var email = user.FindFirst("Email")?.Value;
+            var user = HttpContext.User;
+            var userId = user.FindFirst("Id")?.Value; // Ensure this returns a valid ID
+            var email = user.FindFirst("Email")?.Value;
             var result = await _service.GetByIdIncludingApplicantsAsync(id);
 
             return Ok(result);
