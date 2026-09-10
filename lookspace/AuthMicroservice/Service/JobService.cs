@@ -193,13 +193,13 @@ namespace LookspaceMicroservice.Service
             if (jobs == null || !jobs.Any())
                 return new List<JobPostDto>();
 
-            var jobIds = jobs.Select(x => x.Id.ToString()).ToList();
+            //var jobIds = jobs.Select(x => x.Id.ToString()).ToList();
 
-            var applicants = await _appService.GetByJobPostIdsAsync(jobIds);
+            //var applicants = await _appService.GetByJobPostIdsAsync(jobIds);
 
-            var applicantCounts = (applicants ?? new List<Applicant>())
-                .GroupBy(a => a.JobPostId)
-                .ToDictionary(g => g.Key, g => g.Count());
+            //var applicantCounts = (applicants ?? new List<Applicant>())
+            //    .GroupBy(a => a.JobPostId)
+            //    .ToDictionary(g => g.Key, g => g.Count());
 
             return jobs.Select(job => new JobPostDto
             {
@@ -231,11 +231,11 @@ namespace LookspaceMicroservice.Service
                 BannerImageUrl = job.BannerImageUrl,
                 IsPublished = job.IsPublished,
 
-                TotalApplicant = applicantCounts.TryGetValue(
-                    job.Id.ToString(),
-                    out var count)
-                        ? count
-                        : 0
+                //TotalApplicant = applicantCounts.TryGetValue(
+                //    job.Id.ToString(),
+                //    out var count)
+                //        ? count
+                //        : 0
 
             }).ToList();
         }
